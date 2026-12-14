@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AuditAI — Student Guide</title>
+<style>
+:root{
+  --bg:#f5f6fa; --card:#fff; --ink:#1b2333; --mut:#667085; --line:#e4e7ee;
+  --acc:#4f46e5; --acc-soft:#eceafd; --red:#dc2626; --red-soft:#fde8e8;
+  --grn:#16a34a; --grn-soft:#e3f6ea; --amb:#d97706; --amb-soft:#fdf0dc; --code:#101828;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100%}
+nav{background:var(--card);border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+nav h1{font-size:17px;margin:0 8px 2px}
+nav p{margin:0 8px 18px;color:var(--mut);font-size:13px}
+nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:9px;font:inherit;color:var(--ink);cursor:pointer}
+nav button:hover{background:var(--bg)}
+nav button.cur{background:var(--acc-soft);color:var(--acc);font-weight:600}
+nav .n{width:24px;height:24px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+nav button.cur .n{background:var(--acc);color:#fff}
+nav button.done .n{background:var(--grn);color:#fff}
+main{padding:28px 34px 60px;max-width:1180px}
+h2{margin:0 0 4px;font-size:25px}
+.goal{color:var(--mut);margin:0 0 20px;font-size:16px}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h3{margin:0 0 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.card h3 span{text-transform:none;letter-spacing:0;font-weight:400}
+.pts{margin-top:18px}
+.pts ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.pts li{display:flex;gap:10px;padding:8px 10px;border-radius:9px;border:1px solid transparent;transition:.25s}
+.pts li b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;font-size:12px}
+.pts li.on{background:var(--acc-soft);border-color:#cfcaf8}
+.pts li.on b{background:var(--acc);color:#fff}
+pre{margin:0;background:var(--code);color:#d6deeb;border-radius:10px;padding:12px 0;overflow:auto;font:12.5px/1.6 ui-monospace,Consolas,Menlo,monospace}
+.ln{display:block;padding:0 14px;border-left:3px solid transparent;white-space:pre;transition:.25s;color:#8a96ad}
+.ln.g{color:#d6deeb}
+.ln.on{background:#2a2f6b;border-left-color:#8b85ff;color:#fff}
+.skip{color:#566079}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0;align-items:center}
+button.b{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+button.b:hover{border-color:var(--acc);color:var(--acc)}
+button.b.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.b.pri:hover{background:#4338ca;color:#fff}
+button.b:disabled{opacity:.4;cursor:default}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.pager{display:flex;justify-content:space-between;margin-top:26px}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.t-red{background:var(--red-soft);color:var(--red)}.t-grn{background:var(--grn-soft);color:var(--grn)}
+.t-amb{background:var(--amb-soft);color:var(--amb)}.t-acc{background:var(--acc-soft);color:var(--acc)}
+/* shared table */
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:12px;text-align:left;color:var(--mut);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);transition:background .6s, color .4s}
+td.flash{background:#fff3c4}
+td.miss{color:var(--red);font-style:italic}
+tr.gone{opacity:0;transition:opacity .5s}
+/* m1 */
+.pipe{position:relative;display:flex;gap:8px;padding-bottom:46px}
+.stg{flex:1;border:2px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-size:13px;transition:.3s;background:#fff}
+.stg .ic{font-size:22px;display:block}
+.stg small{display:block;color:var(--mut);font-size:11px}
+.stg.on{border-color:var(--acc);background:var(--acc-soft);transform:translateY(-3px)}
+.stg.past{border-color:var(--grn);background:var(--grn-soft)}
+.dot{position:absolute;bottom:6px;left:0;width:34px;height:34px;border-radius:8px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:17px;transition:left .8s ease}
+.cap{min-height:44px;margin-top:6px;padding:10px 12px;background:var(--bg);border-radius:9px;font-size:14px}
+/* m3 */
+.bar{position:relative;height:22px;background:#eef0f6;border-radius:6px;margin:6px 0}
+.seg{position:absolute;top:0;height:100%;border-radius:6px;background:var(--acc);opacity:.85;font-size:11px;color:#fff;padding-left:6px;line-height:22px;white-space:nowrap;overflow:hidden;animation:grow .5s both;transform-origin:left}
+.seg.alt{background:#0ea5e9}
+.ov{position:absolute;top:0;height:100%;background:repeating-linear-gradient(45deg,#fbbf24 0 4px,#f59e0b 4px 8px);opacity:.95;border-radius:3px;animation:grow .5s both}
+@keyframes grow{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1)}}
+.row{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:14px}
+.row label{width:130px;flex:none;color:var(--mut)}
+.row input[type=range]{flex:1;accent-color:var(--acc)}
+.row output{width:60px;text-align:right;font-weight:600}
+/* m4 */
+.sr{display:grid;grid-template-columns:130px 1fr 64px;gap:10px;align-items:center;margin:6px 0;font-size:13px;position:relative;padding:3px 6px;border-radius:8px;transition:.3s}
+.sr.flag{background:var(--red-soft)}
+.track{position:relative;height:16px;background:#eef0f6;border-radius:5px}
+.fill{height:100%;border-radius:5px;background:#9aa4b8;width:0;transition:width .9s ease, background .4s}
+.fill.cal{background:var(--acc)} .sr.flag .fill{background:var(--red)}
+.thl{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red);display:none}
+/* m5 */
+.chart{display:flex;align-items:flex-end;gap:8px;height:190px;padding:6px 4px 0;border-bottom:2px solid var(--line);position:relative}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.ob{width:70%;background:var(--acc);border-radius:5px 5px 0 0;transition:height .5s, background .4s}
+.ex{position:absolute;left:8%;right:8%;height:0;border-top:3px solid var(--amb)}
+.xl{display:flex;gap:8px;padding:4px}.xl div{flex:1;text-align:center;font-size:12px;color:var(--mut)}
+.leg{display:flex;gap:16px;font-size:13px;margin:8px 0;color:var(--mut)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.stat{display:flex;gap:12px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.stat .big{font-size:22px;font-weight:700}
+/* m6 */
+.rec{position:relative;display:grid;grid-template-columns:1fr 80px 1fr}
+.rc{display:grid;gap:8px;align-content:start}
+.it{border:1.5px solid var(--line);border-radius:9px;padding:7px 10px;font-size:13px;background:#fff;transition:.3s}
+.it b{display:block}
+.it.cur{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.it.ok{border-color:var(--grn);background:var(--grn-soft)}
+.it.bad{border-color:var(--red);background:var(--red-soft)}
+.it.used{opacity:.6}
+svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+svg.lines line{stroke:var(--grn);stroke-width:3;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300;animation:draw .6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.log{margin-top:12px;font-size:13px;background:var(--bg);border-radius:9px;padding:8px 12px;min-height:84px}
+.log div{padding:1px 0}
+/* m7 */
+.cat-row{display:grid;grid-template-columns:1fr 1.1fr;gap:10px;align-items:center;padding:7px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.res{opacity:0;transform:translateX(-8px);transition:.5s;display:flex;gap:8px;align-items:center;font-size:13px}
+.res.show{opacity:1;transform:none}
+.cb{height:8px;width:70px;background:#eef0f6;border-radius:4px;overflow:hidden}.cb i{display:block;height:100%}
+.buckets{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.bk{border:1.5px dashed var(--line);border-radius:10px;padding:6px;min-height:70px;font-size:12px}
+.bk h4{margin:0 0 4px;font-size:12px;color:var(--mut)}
+.bk .c{background:var(--acc-soft);color:var(--acc);border-radius:6px;padding:2px 6px;margin:2px 0;animation:pop .4s}
+.bk .c.low{background:var(--amb-soft);color:var(--amb)}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+/* m8 */
+.q{display:flex;gap:8px}.q input{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:9px;font:inherit}
+.qs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.qs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 11px;font:inherit;font-size:13px;cursor:pointer}
+.qs button:hover{border-color:var(--acc);color:var(--acc)}
+.ch{display:grid;grid-template-columns:1fr 70px;gap:10px;align-items:center;padding:7px 10px;border:1.5px solid var(--line);border-radius:9px;margin:6px 0;font-size:13px;transition:.4s}
+.ch.top{border-color:var(--acc);background:var(--acc-soft)}
+.ch .tk{height:8px;background:#eef0f6;border-radius:4px;overflow:hidden}.ch .tk i{display:block;height:100%;width:0;background:var(--acc);transition:width .8s}
+.box{margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--bg);font-size:13px;animation:pop .4s}
+main,.grid>*{min-width:0}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav{position:static;height:auto}.grid{grid-template-columns:minmax(0,1fr)}main{padding:20px 16px}.buckets{grid-template-columns:repeat(2,1fr)}.stg{font-size:11px;padding:8px 2px}.stg small{display:none}.rec{grid-template-columns:1fr 40px 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav>
+    <h1>AuditAI Student Guide</h1>
+    <p>8 short modules. Each one: play, read the code, read the points.</p>
+    <div id="nav"></div>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+const esc = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+let FOCUS = () => {};
+const visited = new Set();
+let token = 0; // cancels running animations when module changes
+
+/* ---------- modules ---------- */
+const M = [];
+
+/* 1 — Big picture */
+M.push({
+  title: 'The big picture',
+  goal: 'Follow one file through the whole app, from upload to AI answer.',
+  file: 'api/index.py · _extract_tabular_content, reconcile_documents, audit_query (trimmed)',
+  code: String.raw`1|merged_df, sheet_names, norm_report = _load_normalized_tabular_frames(file_bytes, file_format)
+0|...
+2|merged_df, categorization_summary = categorize_tabular_transactions(merged_df)
+3|merged_df, ml_analysis = score_and_annotate_tabular(merged_df)
+0|...
+4|result = reconcile_tabular_datasets(bank_df, bank_label, ledger_df, ledger_label, tolerance, window_days)
+0|...
+5|chunks = _retrieve_relevant_pages(scope_docs, question, top_k=5)`,
+  points: [
+    [1,'Clean: the file is read and tidied into one table.'],
+    [2,'Categorize: a model labels each transaction (e.g. Travel, Software).'],
+    [3,'Score: a model gives every row a risk score. High scores get flagged.'],
+    [4,'Reconcile: bank rows are matched against ledger rows.'],
+    [5,'Ask AI: the best-matching excerpts are found, then the AI answers from them.'],
+  ],
+  mount(box){
+    const st=[['🧹','Clean','module 2'],['🏷️','Categorize','module 7'],['🚨','Score risk','module 4'],['🔗','Reconcile','module 6'],['💬','Ask AI','module 8']];
+    const cap=['Upload a CSV or Excel file. The app reads it and tidies it up.','Each transaction gets a Chart-of-Accounts category.','Each row gets a risk score. Risky rows are flagged for review.','Bank statement rows are matched to ledger rows. Gaps are shown.','You ask a question. The AI answers using only your documents.'];
+    box.innerHTML=`<div class="pipe">${st.map((s,i)=>`<div class="stg" data-i="${i}"><span class="ic">${s[0]}</span>${s[1]}<small>${s[2]}</small></div>`).join('')}<div class="dot">📄</div></div><div class="cap">Press Play to follow a file through the app.</div><div class="btns"><button class="b pri" id="play">▶ Play</button></div>`;
+    const stg=[...box.querySelectorAll('.stg')], dot=$('.dot',box), c=$('.cap',box);
+    const place=(i)=>{ const s=stg[i]; dot.style.left=(s.offsetLeft+s.offsetWidth/2-17)+'px'; };
+    place(0);
+    $('#play',box).onclick=async()=>{
+      const my=++token; stg.forEach(s=>s.className='stg');
+      for(let i=0;i<5;i++){
+        if(my!==token) return;
+        place(i); stg.forEach((s,j)=>s.className='stg'+(j<i?' past':'')+(j===i?' on':''));
+        c.textContent=(i+1)+'. '+cap[i]; FOCUS(i+1); await sleep(1700);
+      }
+      if(my!==token) return;
+      stg.forEach(s=>s.className='stg past'); c.textContent='Done. Each stage is one module in this guide.'; FOCUS(0);
+    };
+  }
+});
+
+/* 2 — Clean messy data */
+M.push({
+  title: 'Clean messy data',
+  goal: 'Real files are messy. The app fixes them before any analysis.',
+  file: 'api/index.py · _normalize_tabular_dataframe (trimmed)',
+  code: String.raw`1|work = work.dropna(how="all").reset_index(drop=True)
+0|...
+2|unquoted = stripped.str.replace(r"""^(['"])(.*)\1$""", r"\2", regex=True).str.strip()
+2|null_like_mask = non_null_mask & unquoted.fillna("").str.match(NULL_PLACEHOLDER_PATTERN)
+2|unquoted = unquoted.mask(null_like_mask, pd.NA)
+0|...
+3|parsed_dates = pd.to_datetime(work[col], format="mixed", errors="coerce")
+3|fmt = "%Y-%m-%d %H:%M:%S" if has_time else "%Y-%m-%d"
+3|formatted.loc[valid_mask] = parsed_dates.loc[valid_mask].dt.strftime(fmt)
+0|...
+4|cleaned_curr = (
+4|    work[col]
+4|    .astype("string")
+4|    .str.strip()
+4|    .str.replace(r"^\((.+)\)$", r"-\1", regex=True)
+4|    .str.replace(r"[$€£₹,\s]|\b(?:usd|eur|gbp|inr)\b", "", regex=True, case=False)
+4|)
+4|numeric_curr = pd.to_numeric(cleaned_curr, errors="coerce").astype("float64").round(2)`,
+  points: [
+    [1,'Completely empty rows are dropped.'],
+    [2,'Spaces and quotes are trimmed. Placeholders like N/A become "missing".'],
+    [3,'Every date format becomes one standard form: YYYY-MM-DD. Bad dates are cleared.'],
+    [4,'Money text ($, €, commas, brackets) becomes a plain number. (300.00) means -300.'],
+    [4,'Clean data first, so every later step can trust the numbers.'],
+  ],
+  mount(box){
+    const raw=[['03/15/2024','"Acme Inc "','$1,200.50'],['2024-3-16','N/A','(300.00)'],['','',''],['Mar 18, 2024',"'Skyline Hotel'",'€ 45'],['not a date',' CloudHost ','USD 89']];
+    const S=[
+      raw.map(r=>r.slice()),
+      raw.filter(r=>r.some(x=>x)).map(r=>r.slice()),
+      [['03/15/2024','Acme Inc','$1,200.50'],['2024-3-16',null,'(300.00)'],['Mar 18, 2024','Skyline Hotel','€ 45'],['not a date','CloudHost','USD 89']],
+      [['2024-03-15','Acme Inc','$1,200.50'],['2024-03-16',null,'(300.00)'],['2024-03-18','Skyline Hotel','€ 45'],[null,'CloudHost','USD 89']],
+      [['2024-03-15','Acme Inc','1200.50'],['2024-03-16',null,'-300.00'],['2024-03-18','Skyline Hotel','45.00'],[null,'CloudHost','89.00']],
+    ];
+    const msg=['Messy file loaded. Press "Next step".','Dropped 1 completely empty row.','Trimmed spaces and quotes. Converted 1 placeholder (N/A) to missing.','Dates standardized to YYYY-MM-DD. 1 unparseable date was cleared.','Currency text converted to numbers.'];
+    const fo=[0,1,2,3,4]; let step=0;
+    box.innerHTML=`<table><thead><tr><th>Date</th><th>Vendor</th><th>Amount</th></tr></thead><tbody id="tb"></tbody></table><div class="log" id="lg"></div><div class="btns"><button class="b pri" id="nx">Next step ▸</button><button class="b" id="rs">Reset</button></div>`;
+    const tb=$('#tb',box), lg=$('#lg',box), nx=$('#nx',box);
+    const draw=(prev)=>{
+      tb.innerHTML=S[step].map((r,ri)=>'<tr>'+r.map((v,ci)=>{
+        const changed=prev!==null && (()=>{const pr=S[prev]; const p=pr.length===S[step].length?pr[ri]:null; return p? p[ci]!==v : false;})();
+        return `<td class="${v===null?'miss':''}${changed?' flash':''}">${v===null?'∅ missing':esc(v||'')||'&nbsp;'}</td>`;}).join('')+'</tr>').join('');
+      lg.innerHTML=msg.slice(1,step+1).map(m=>`<div>✔ ${m}</div>`).join('')||`<div>${msg[0]}</div>`;
+      nx.disabled=step===4; FOCUS(step?fo[step]:0);
+    };
+    nx.onclick=()=>{ const p=step; step++; draw(p); };
+    $('#rs',box).onclick=()=>{ step=0; draw(null); };
+    draw(null);
+  }
+});
+
+/* 3 — PDF chunking */
+M.push({
+  title: 'Cut PDFs into chunks',
+  goal: 'Long text is cut into small overlapping pieces so the AI can search it.',
+  file: 'api/index.py · _chunk_text_windows (trimmed)',
+  code: String.raw`0|while start < len(text):
+1|    end = min(len(text), start + chunk_chars)
+2|    if end < len(text):
+2|        nl = text.rfind("\n", start + int(chunk_chars * 0.6), end)
+2|        if nl > start:
+2|            end = nl
+3|    snippet = text[start:end].strip()
+3|    if snippet:
+3|        chunks.append({"page": page_num, "label": f"{base_label} (Part {part})", "text": snippet})
+0|    if end >= len(text):
+0|        break
+4|    start = max(end - overlap, start + 1)`,
+  points: [
+    [1,'Each chunk is at most chunk_chars long (default 900 characters).'],
+    [2,'Where possible, the cut moves back to a line break, so sentences stay whole.'],
+    [3,'Each chunk is saved with its page and part number, for citations later.'],
+    [4,'The next chunk starts 120 characters early (overlap), so no sentence is lost at the edge.'],
+    [0,'Small chunks are what the search in module 8 ranks.'],
+  ],
+  mount(box){
+    const L=2400;
+    box.innerHTML=`<div class="note" style="margin:0 0 8px">A page with ${L} characters:</div><div class="bar"></div><div id="bars"></div>
+      <div class="row"><label>chunk_chars</label><input type="range" id="sz" min="300" max="1200" step="100" value="900"><output id="szo">900</output></div>
+      <div class="row"><label>overlap</label><input type="range" id="ov" min="0" max="300" step="20" value="120"><output id="ovo">120</output></div>
+      <div class="stat"><span>Chunks made: <b class="big" id="cnt">0</b></span><span class="note" style="margin:0">Orange stripes = overlap (text repeated in two chunks)</span></div>
+      <div class="btns"><button class="b pri" id="go">▶ Slide the window</button></div>
+      <div class="note">Simplified: this demo skips the line-break step (point 2).</div>`;
+    const bars=$('#bars',box), sz=$('#sz',box), ov=$('#ov',box);
+    const calc=()=>{const size=+sz.value, o=+ov.value, out=[]; let start=0;
+      while(start<L){const end=Math.min(L,start+size); out.push([start,end]); if(end>=L)break; start=Math.max(end-o,start+1);} return out;};
+    const render=(animate)=>{
+      $('#szo',box).textContent=sz.value; $('#ovo',box).textContent=ov.value;
+      const cs=calc(); $('#cnt',box).textContent=cs.length;
+      bars.innerHTML=cs.map((c,i)=>{
+        const d=animate?`animation-delay:${i*0.6}s`:'animation:none';
+        const prev=cs[i-1]; const ovl=prev?Math.max(0,prev[1]-c[0]):0;
+        return `<div class="bar"><div class="seg ${i%2?'alt':''}" style="left:${c[0]/L*100}%;width:${(c[1]-c[0])/L*100}%;${d}">Part ${i+1}</div>${ovl?`<div class="ov" style="left:${c[0]/L*100}%;width:${ovl/L*100}%;${d}"></div>`:''}</div>`;}).join('');
+    };
+    sz.oninput=ov.oninput=()=>{render(false);FOCUS(sz.matches(':active')?1:4)};
+    $('#go',box).onclick=async()=>{const my=++token; render(true); const n=calc().length; for(let i=0;i<n;i++){ if(my!==token)return; FOCUS(i?4:1); await sleep(600);} FOCUS(0);};
+    render(false);
+  }
+});
+
+/* 4 — ML risk scoring */
+M.push({
+  title: 'Score every row for risk',
+  goal: 'A trained model gives each row a risk number. A threshold decides what is flagged.',
+  file: 'src/ml_inference.py · _score_bundle_probs, _summarize_row_scores (trimmed)',
+  code: String.raw`1|raw_scores = bundle["model"].predict_proba(X)[:, 1]
+2|return np.clip(bundle["calibrator"].predict(raw_scores), 0.0, 1.0)
+0|...
+3|flagged_mask = (probs >= threshold) | (tiers == "High")`,
+  points: [
+    [1,'The trained model gives a raw score for every row.'],
+    [2,'A calibrator turns the raw score into an honest probability (0 to 1).'],
+    [3,'Rows at or above the threshold are flagged. Rows in the High tier are flagged too.'],
+    [3,'Lower threshold: more flags, more false alarms. Higher threshold: fewer flags, more misses.'],
+  ],
+  mount(box){
+    const R=[['Acme Supplies  $1,200',.08,.02],['Skyline Hotel  $450',.15,.04],['CloudHost  $89',.05,.01],["Joe's Cafe  $32",.22,.07],['Unknown Wire  $2,500',.91,.78],['Split pay A  $9,900',.74,.46],['Split pay B  $9,900',.78,.52],['Round amount  $5,000',.55,.31],['3 a.m. payment  $4,300',.86,.66],['Duplicate invoice  $780',.68,.41]];
+    box.innerHTML=`<div id="rows"></div><div class="row" id="thr" style="display:none"><label>threshold</label><input type="range" id="th" min="10" max="90" value="45"><output id="tho">0.45</output></div><div class="stat"><span>Flagged rows: <b class="big" id="fc">–</b></span></div><div class="btns"><button class="b pri" id="nx">Next step ▸</button><button class="b" id="rs">Reset</button></div><div class="note" id="cp">Sample numbers for teaching, not real model output.</div>`;
+    const rows=$('#rows',box); let step=0;
+    rows.innerHTML=R.map((r,i)=>`<div class="sr" data-i="${i}"><span>${esc(r[0])}</span><div class="track"><div class="fill"></div><div class="thl"></div></div><b class="v">–</b></div>`).join('');
+    const nx=$('#nx',box), th=$('#th',box);
+    const apply=()=>{
+      const t=th.value/100; $('#tho',box).textContent=t.toFixed(2); let n=0;
+      rows.querySelectorAll('.sr').forEach((r,i)=>{const p=R[i][2]; const f=step===3&&p>=t; r.classList.toggle('flag',f); if(f)n++;});
+      rows.querySelectorAll('.thl').forEach(x=>{x.style.display=step===3?'block':'none';x.style.left=(t*100)+'%';});
+      $('#fc',box).textContent=step===3?n+' of '+R.length:'–';
+    };
+    const show=()=>{
+      rows.querySelectorAll('.sr').forEach((r,i)=>{const f=$('.fill',r),v=$('.v',r);
+        if(step===0){f.style.width='0';f.classList.remove('cal');v.textContent='–';}
+        if(step===1){f.style.width=R[i][1]*100+'%';f.classList.remove('cal');v.textContent=R[i][1].toFixed(2);}
+        if(step>=2){f.style.width=R[i][2]*100+'%';f.classList.add('cal');v.textContent=R[i][2].toFixed(2);}});
+      $('#thr',box).style.display=step===3?'flex':'none';
+      $('#cp',box).textContent=['Press "Next step" to start scoring.','Step 1: the model gives a raw score (grey bars).','Step 2: the calibrator turns it into a probability (blue bars). Raw scores often look too confident.','Step 3: drag the threshold. Red rows are flagged for review.'][step];
+      nx.disabled=step===3; apply(); FOCUS(step||0);
+    };
+    nx.onclick=()=>{step++;show();}; $('#rs',box).onclick=()=>{step=0;show();}; th.oninput=apply; show();
+  }
+});
+
+/* 5 — Benford */
+M.push({
+  title: "Spot fake numbers with Benford's law",
+  goal: 'In real data, the first digit 1 appears about 30% of the time. Made-up numbers break this pattern.',
+  file: 'src/ml_inference.py · analyze_benfords_law (trimmed)',
+  code: String.raw`1|expected_probs = {d: math.log10(1.0 + 1.0 / d) for d in range(1, 10)}
+2|exponents = np.floor(np.log10(arr))
+2|first_digits = np.floor(arr / (10.0 ** exponents)).astype(int)
+2|counts = np.bincount(first_digits, minlength=10)[1:10]
+2|obs_probs = counts / max(n, 1)
+3|mad = float(np.mean(np.abs(obs_probs - exp_arr)))
+4|if mad <= 0.006:
+4|    conformity = "Close Conformity"
+4|elif mad <= 0.012:
+4|    conformity = "Acceptable Conformity"
+4|elif mad <= 0.015:
+4|    conformity = "Marginally Acceptable"
+4|else:
+4|    conformity = "Nonconforming (Deviation Flagged)"`,
+  points: [
+    [1,'Benford says digit d should lead with chance log10(1 + 1/d). Digit 1: 30.1%. Digit 9: 4.6%.'],
+    [2,'The code takes the first digit of every amount and counts them.'],
+    [3,'MAD = average gap between actual and expected shares. Small gap = natural data.'],
+    [4,'A large MAD is marked "Nonconforming". It is a hint to look closer, not proof of fraud.'],
+  ],
+  mount(box){
+    const exp=[1,2,3,4,5,6,7,8,9].map(d=>Math.log10(1+1/d));
+    const nz=[.004,-.003,.005,-.004,.003,-.002,.003,-.004,-.002];
+    const fake=[.07,.09,.11,.12,.17,.15,.13,.10,.06];
+    box.innerHTML=`<div class="leg"><span><i style="background:var(--acc)"></i>Your amounts</span><span><i style="background:var(--amb)"></i>Expected (Benford)</span></div>
+      <div class="chart" id="ch"></div><div class="xl">${[1,2,3,4,5,6,7,8,9].map(d=>`<div>${d}</div>`).join('')}</div>
+      <div class="row" style="margin-top:14px"><label>Made-up invoices</label><input type="range" id="f" min="0" max="100" value="0"><output id="fo">0%</output></div>
+      <div class="stat"><span>MAD: <b class="big" id="mad">0</b></span><span id="vd" class="tag t-grn">Close Conformity</span></div>
+      <div class="note">Out of 200 invoices. Drag the slider to replace real invoices with made-up ones.</div>`;
+    const ch=$('#ch',box);
+    ch.innerHTML=exp.map(()=>`<div class="col"><div class="ob"></div><div class="ex"></div></div>`).join('');
+    const MAXP=.36;
+    const upd=()=>{
+      const f=$('#f',box).value/100; $('#fo',box).textContent=Math.round(f*100)+'%';
+      const obs=exp.map((e,i)=>(1-f)*(e+nz[i])+f*fake[i]);
+      const mad=obs.reduce((s,o,i)=>s+Math.abs(o-exp[i]),0)/9;
+      [...ch.children].forEach((c,i)=>{ $('.ob',c).style.height=(obs[i]/MAXP*100)+'%'; $('.ex',c).style.bottom=(exp[i]/MAXP*100)+'%'; });
+      const v=mad<=.006?['Close Conformity','t-grn']:mad<=.012?['Acceptable Conformity','t-grn']:mad<=.015?['Marginally Acceptable','t-amb']:['Nonconforming (Deviation Flagged)','t-red'];
+      $('#mad',box).textContent=mad.toFixed(4); const vd=$('#vd',box); vd.textContent=v[0]; vd.className='tag '+v[1];
+      FOCUS(f===0?1:(mad>.015?4:3));
+    };
+    $('#f',box).oninput=upd; upd();
+  }
+});
+
+/* 6 — Reconciliation */
+M.push({
+  title: 'Match bank to ledger',
+  goal: 'For each bank row, the app looks for the best ledger row. What is left over is a problem.',
+  file: 'src/ml_inference.py · reconcile_tabular_datasets (trimmed)',
+  code: String.raw`1|if amt_diff > amount_tolerance:
+1|    continue
+2|date_diff = abs((b_rec["_dt_obj"] - l_rec["_dt_obj"]).days)
+2|if date_diff > date_window_days:
+2|    continue
+3|overlap = len(b_tokens & l_tokens)
+3|score = 100.0 - amt_diff * 10.0 + overlap * 15.0 - date_diff * 1.5
+3|if score > best_score:
+3|    best_idx = l_idx
+4|if best_idx is not None:
+4|    used_ledger.add(best_idx)
+5|else:
+5|    unmatched_bank.append(clean_bank)`,
+  points: [
+    [1,'Amount must match within 0.01 (the default tolerance).'],
+    [2,'Dates must be within 7 days of each other (the default window).'],
+    [3,'Among the candidates, the best score wins. Shared words (vendor name) add points.'],
+    [4,'A matched ledger row is marked used, so it cannot match twice.'],
+    [5,'Unmatched bank rows (and leftover ledger rows) are the red flags to investigate.'],
+  ],
+  mount(box){
+    const bank=[{id:'B1',p:'Acme Supplies',r:'',a:1200,d:2},{id:'B2',p:'Skyline Hotel',r:'',a:450.5,d:5},{id:'B3',p:'CloudHost',r:'',a:89,d:6},{id:'B4',p:"Joe's Cafe",r:'',a:32.1,d:9},{id:'B5',p:'Unknown Wire',r:'',a:2500,d:10}];
+    const led=[{id:'L1',p:'Acme Supplies',r:'inv-101',a:1200,d:3},{id:'L2',p:'Skyline Hotel',r:'',a:450.5,d:4},{id:'L3',p:'CloudHost',r:'inv-77',a:89,d:6},{id:'L4',p:'Office rent',r:'',a:900,d:1},{id:'L5',p:"Joe's Cafe",r:'',a:32.1,d:25}];
+    const tok=(x)=>new Set((`${x.p} ${x.r}`.toLowerCase().match(/[a-z0-9]{3,}/g))||[]);
+    const fmtD=(d)=>'Mar '+d;
+    box.innerHTML=`<div class="rec"><div class="rc" id="bc"><b class="note" style="margin:0">Bank statement</b></div><svg class="lines" id="sv"></svg><div></div><div class="rc" id="lc"><b class="note" style="margin:0">General ledger</b></div></div><div class="log" id="lg">Press "Match next bank row".</div><div class="btns"><button class="b pri" id="nx">Match next bank row ▸</button><button class="b" id="rs">Reset</button></div>`;
+    const bc=$('#bc',box), lc=$('#lc',box), lg=$('#lg',box), sv=$('#sv',box), nx=$('#nx',box), wrap=$('.rec',box);
+    let i, used, pairs;
+    const item=(x)=>`<div class="it" id="${x.id}"><b>${esc(x.p)}${x.r?' · '+x.r:''}</b>$${x.a.toFixed(2)} · ${fmtD(x.d)}</div>`;
+    const reset=()=>{i=0;used=new Set();pairs=[];
+      bc.innerHTML='<b class="note" style="margin:0">Bank statement</b>'+bank.map(item).join('');
+      lc.innerHTML='<b class="note" style="margin:0">General ledger</b>'+led.map(item).join('');
+      sv.innerHTML=''; lg.innerHTML='Press "Match next bank row".'; nx.disabled=false; FOCUS(0);};
+    const line=(b,l)=>{const w=wrap.getBoundingClientRect(),x=$('#'+b,box).getBoundingClientRect(),y=$('#'+l,box).getBoundingClientRect();
+      const ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+      ln.setAttribute('x1',x.right-w.left);ln.setAttribute('y1',x.top+x.height/2-w.top);ln.setAttribute('x2',y.left-w.left);ln.setAttribute('y2',y.top+y.height/2-w.top);sv.appendChild(ln);};
+    nx.onclick=async()=>{
+      if(i>=bank.length) return; const b=bank[i]; const my=++token;
+      box.querySelectorAll('.it.cur').forEach(e=>e.classList.remove('cur')); $('#'+b.id,box).classList.add('cur');
+      const bt=tok(b); let best=null,bs=-1,out=[];
+      led.forEach((l,k)=>{
+        if(used.has(k)){out.push(`<div>${l.id}: already used — skip</div>`);return;}
+        const ad=Math.abs(b.a-l.a);
+        if(ad>0.01){out.push(`<div>${l.id}: amount differs by $${ad.toFixed(2)} ✗</div>`);return;}
+        const dd=Math.abs(b.d-l.d);
+        if(dd>7){out.push(`<div>${l.id}: amount ✓ but dates are ${dd} days apart (limit 7) ✗</div>`);return;}
+        const lt=tok(l); let ov=0; bt.forEach(t=>{if(lt.has(t))ov++;});
+        const sc=100-ad*10+ov*15-dd*1.5; out.push(`<div>${l.id}: amount ✓ · ${dd} day(s) ✓ · shared words ${ov} · score ${sc.toFixed(1)}</div>`);
+        if(sc>bs){bs=sc;best=k;}
+      });
+      lg.innerHTML=`<div><b>${b.id} ${esc(b.p)}</b> $${b.a.toFixed(2)}</div>`+out.join(''); FOCUS(1); nx.disabled=true;
+      await sleep(900); if(my!==token)return; FOCUS(2); await sleep(700); if(my!==token)return; FOCUS(3); await sleep(700); if(my!==token)return;
+      const cb=$('#'+b.id,box); cb.classList.remove('cur');
+      if(best!==null){used.add(best); const l=led[best]; cb.classList.add('ok'); $('#'+l.id,box).classList.add('ok'); line(b.id,l.id);
+        lg.innerHTML+=`<div><b>→ matched ${b.id} with ${l.id}</b></div>`; FOCUS(4);}
+      else{cb.classList.add('bad'); lg.innerHTML+=`<div><b>→ no match: ${b.id} is flagged</b></div>`; FOCUS(5);}
+      i++; if(i>=bank.length){
+        led.forEach((l,k)=>{if(!used.has(k))$('#'+l.id,box).classList.add('bad');});
+        lg.innerHTML+='<div>Done. Red = unmatched. Investigate each one.</div>'; nx.disabled=true;
+      } else nx.disabled=false;
+    };
+    $('#rs',box).onclick=()=>{token++;reset();}; reset();
+    window.addEventListener('resize',()=>{});
+  }
+});
+
+/* 7 — Categorize */
+M.push({
+  title: 'Auto-label transactions',
+  goal: 'Unlabeled transactions get a Chart-of-Accounts category from a model. Unsure ones are flagged.',
+  file: 'src/ml_inference.py · categorize_tabular_transactions (trimmed)',
+  code: String.raw`1|blank_tokens = {"", "none", "nan", "na", "n/a", "null", "uncategorized", "unknown", "general", "other", "-", "--"}
+1|needs_ai = raw_cat.str.lower().isin(blank_tokens)
+0|...
+2|probs = bundle["model"].predict_proba(feat_df[bundle["features"]])
+2|top_idx = np.argmax(probs, axis=1)
+2|pred_cats = bundle["model"].classes_[top_idx]
+3|cal_conf = np.clip(bundle["calibrator"].predict(probs[np.arange(len(sub_idx)), top_idx]), 0.0, 1.0)
+0|...
+4|low_mask.loc[sub_idx] = cal_conf < conf_thresh`,
+  points: [
+    [1,'Only rows with a blank or vague category go to the model. Existing labels are kept.'],
+    [2,'The model reads the vendor and description text and picks the likeliest category.'],
+    [3,'A calibrator turns that into a confidence percentage.'],
+    [4,'Confidence below the threshold is marked low, so a human can check it.'],
+  ],
+  mount(box){
+    const T=[['Delta Airlines flight','',  'Travel',94],['Hilton Hotel stay','', 'Travel',91],['AWS cloud hosting','', 'Software',96],['Staples office paper','', 'Supplies',88],['Misc payment 5000','', 'Consulting',41],['Rent March','Rent','Rent',100]];
+    const TH=57.1, B=['Travel','Software','Supplies','Consulting','Rent'];
+    box.innerHTML=`<div id="rows"></div><div class="buckets">${B.map(b=>`<div class="bk" data-b="${b}"><h4>${b}</h4></div>`).join('')}</div><div class="btns"><button class="b pri" id="go">▶ Categorize</button><button class="b" id="rs">Reset</button></div><div class="note">Confidence threshold used here: ${TH}%. Results are made up for teaching. The real app uses a trained model.</div>`;
+    const rows=$('#rows',box);
+    const reset=()=>{token++; rows.innerHTML=`<div class="cat-row" style="font-size:12px;color:var(--mut)"><b>Transaction (existing label)</b><b>Model result</b></div>`+T.map((t,i)=>`<div class="cat-row" id="r${i}"><span>${esc(t[0])} <span class="tag t-acc">${t[1]?esc(t[1]):'no label'}</span></span><div class="res"></div></div>`).join('');
+      box.querySelectorAll('.bk').forEach(b=>{b.innerHTML=`<h4>${b.dataset.b}</h4>`}); $('#go',box).disabled=false; FOCUS(0);};
+    $('#go',box).onclick=async()=>{ $('#go',box).disabled=true; const my=++token;
+      for(let i=0;i<T.length;i++){ if(my!==token)return; const t=T[i], r=$('#r'+i+' .res',box), keep=!!t[1], low=!keep&&t[3]<TH;
+        if(keep){FOCUS(1); r.innerHTML=`<span class="tag t-grn">kept as is</span>`;}
+        else{FOCUS(2); r.innerHTML=`<b>${t[2]}</b>`; r.classList.add('show'); await sleep(550); if(my!==token)return; FOCUS(3);
+          r.innerHTML=`<b>${t[2]}</b><span class="cb"><i style="width:${t[3]}%;background:${low?'var(--amb)':'var(--acc)'}"></i></span>${t[3]}%`+(low?' <span class="tag t-amb">low</span>':''); if(low)FOCUS(4);}
+        r.classList.add('show'); const bk=$(`.bk[data-b="${t[2]}"]`,box); bk.insertAdjacentHTML('beforeend',`<div class="c${low?' low':''}">${esc(t[0].split(' ')[0])}</div>`);
+        await sleep(low?1300:800); }
+      FOCUS(0); };
+    $('#rs',box).onclick=reset; reset();
+  }
+});
+
+/* 8 — RAG */
+M.push({
+  title: 'Ask questions to your documents',
+  goal: 'The app finds the best-matching excerpts first, then asks the AI to answer using only those.',
+  file: 'src/compliance_rag.py · vector_rank_chunks · api/index.py · audit_query (trimmed)',
+  code: String.raw`1|vectorizer = TfidfVectorizer(
+1|    ngram_range=(1, 2),
+1|    stop_words="english",
+1|    sublinear_tf=True,
+1|    max_features=8000,
+1|)
+1|tfidf_matrix = vectorizer.fit_transform([query] + corpus)
+2|sims = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:]).flatten()
+0|...
+3|context_blocks = "\n\n".join(
+3|    f"SOURCE [{c['filename']} — {c['label']} | Format: {c['file_format']} | Type: {c['doc_type']}]:\n{c['text']}"
+3|    for c in chunks
+3|)
+0|...
+4|"If the excerpts do not contain enough information, state clearly what is missing without inventing numbers."`,
+  points: [
+    [1,'TF-IDF turns the question and every chunk into word-weight vectors.'],
+    [2,'Cosine similarity scores how close each chunk is to the question.'],
+    [3,'Only the top chunks are sent to the AI, each labelled with its source.'],
+    [4,'The AI is told to answer only from them, and to say so when information is missing.'],
+  ],
+  mount(box){
+    const C=[['Expense_Policy.pdf — Page 1','Meals over $75 per person require a receipt and manager approval. Alcohol is not reimbursable.'],['Expense_Policy.pdf — Page 2','Flights must be booked in economy class. Hotel stays above $250 per night need director approval.'],['Expense_Policy.pdf — Page 3','Software subscriptions are billed to the IT cost center and renewed every January.'],['Expense_Policy.pdf — Page 4','Payments over $10,000 need two signatures. Split payments to avoid this limit are prohibited.'],['Expense_Policy.pdf — Page 5','Consulting contractors must have a signed contract before any invoice is paid.']];
+    const SW=new Set('a an the is are was be to of and or for in on at by with any this that it as from not no do does can we when'.split(' '));
+    const grams=(t)=>{const w=(t.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(x=>!SW.has(x)); const g=w.slice(); for(let i=0;i<w.length-1;i++)g.push(w[i]+' '+w[i+1]); return g;};
+    const rank=(q)=>{const docs=[q,...C.map(c=>c[1])].map(grams), n=docs.length, df={};
+      docs.forEach(d=>new Set(d).forEach(t=>df[t]=(df[t]||0)+1));
+      const vec=docs.map(d=>{const tf={};d.forEach(t=>tf[t]=(tf[t]||0)+1);const v={};let s=0;
+        for(const t in tf){const w=(1+Math.log(tf[t]))*(Math.log((1+n)/(1+df[t]))+1);v[t]=w;s+=w*w;} s=Math.sqrt(s)||1; for(const t in v)v[t]/=s; return v;});
+      return C.map((c,i)=>{let d=0;for(const t in vec[0])if(vec[i+1][t])d+=vec[0][t]*vec[i+1][t];return d;});};
+    box.innerHTML=`<div class="q"><input id="qi" value="Do hotel stays need approval?"><button class="b pri" id="go">Search</button></div>
+      <div class="qs"><button>Do hotel stays need approval?</button><button>When are two signatures required?</button><button>Can we reimburse alcohol?</button></div>
+      <div id="chs">${C.map((c,i)=>`<div class="ch" id="c${i}"><div><b>${c[0]}</b><br>${esc(c[1])}</div><div><div class="tk"><i></i></div><small class="sc">–</small></div></div>`).join('')}</div><div id="out"></div>`;
+    const qi=$('#qi',box), out=$('#out',box);
+    box.querySelectorAll('.qs button').forEach(b=>b.onclick=()=>{qi.value=b.textContent;run();});
+    qi.onkeydown=(e)=>{if(e.key==='Enter')run();}; $('#go',box).onclick=run;
+    async function run(){
+      const my=++token; out.innerHTML=''; box.querySelectorAll('.ch').forEach(c=>c.classList.remove('top'));
+      const q=qi.value.trim(); if(!q)return;
+      FOCUS(1); await sleep(500); if(my!==token)return;
+      const s=rank(q), mx=Math.max(...s,1e-9);
+      s.forEach((v,i)=>{const c=$('#c'+i,box); $('i',c).style.width=(v/mx*100)+'%'; $('.sc',c).textContent=(v*100).toFixed(0)+'%';}); FOCUS(2);
+      await sleep(1100); if(my!==token)return;
+      const order=s.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).filter(x=>x[0]>0.02).slice(0,3);
+      if(!order.length){out.innerHTML='<div class="box">No matching excerpt found. The app would say there is not enough information.</div>';FOCUS(4);return;}
+      order.forEach(o=>$('#c'+o[1],box).classList.add('top')); FOCUS(3);
+      out.innerHTML=`<div class="box"><b>Sent to the AI (top ${order.length} chunks):</b><br>`+order.map(o=>`SOURCE [${C[o[1]][0]}]`).join('<br>')+`</div>`;
+      await sleep(1200); if(my!==token)return; FOCUS(4);
+      out.insertAdjacentHTML('beforeend',`<div class="box"><b>Answer</b> (extractive fallback, shown when no AI key is set):<br>${esc(C[order[0][1]][1])} <span class="tag t-acc">[${C[order[0][1]][0]}]</span><br><small>With an AI key, the AI writes a sentence from these excerpts and cites them.</small></div>`);
+    }
+    FOCUS(0);
+  }
+});
+
+/* ---------- shell ---------- */
+const nav=$('#nav'), main=$('#main');
+function renderNav(cur){
+  nav.innerHTML=M.map((m,i)=>`<button class="${i===cur?'cur':''} ${visited.has(i)&&i!==cur?'done':''}" data-i="${i}"><span class="n">${visited.has(i)&&i!==cur?'✓':i+1}</span>${m.title}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+}
+function go(i){
+  i=Math.max(0,Math.min(M.length-1,i)); token++; visited.add(i); location.hash='m'+(i+1);
+  const m=M[i]; renderNav(i);
+  const lines=m.code.split('\n').map(l=>{const k=l.indexOf('|'); return [+l.slice(0,k), l.slice(k+1)];});
+  main.innerHTML=`<h2>${i+1}. ${m.title}</h2><p class="goal">${m.goal}</p>
+    <div class="grid"><div class="card"><h3>Simulation</h3><div id="sim"></div></div>
+    <div class="card"><h3>Code <span>${m.file}</span></h3><pre>${lines.map(([g,t])=>`<span class="ln ${g?'g':'skip'}" data-g="${g}">${esc(t)||' '}</span>`).join('')}</pre></div></div>
+    <div class="card pts"><h3>Key points</h3><ol>${m.points.map((p,k)=>`<li data-g="${p[0]}"><b>${k+1}</b><span>${p[1]}</span></li>`).join('')}</ol></div>
+    <div class="pager"><button class="b" ${i?'':'disabled'} id="pv">◂ Previous</button><button class="b pri" ${i<M.length-1?'':'disabled'} id="nx2">Next module ▸</button></div>`;
+  FOCUS=(g)=>{ main.querySelectorAll('.ln,.pts li').forEach(e=>{e.classList.toggle('on', g!==0 && +e.dataset.g===g);}); };
+  $('#pv',main).onclick=()=>go(i-1); $('#nx2',main).onclick=()=>go(i+1);
+  m.mount($('#sim',main)); window.scrollTo(0,0);
+}
+go((parseInt((location.hash.match(/m(\d+)/)||[])[1])||1)-1);
+</script>
+</body>
+</html>
